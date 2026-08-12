@@ -1,0 +1,161 @@
+{% extends 'asistencia/base.html' %}
+
+{% block contenido %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+<div>
+
+    <h1 class="mb-1">
+
+        Años de {{ carrera.nombre }}
+
+    </h1>
+
+    <p class="text-muted mb-0">
+
+        Administrá los años de cursada de esta carrera.
+
+    </p>
+
+</div>
+
+<a href="{% url 'nuevo_anio' carrera.id %}"
+   class="btn btn-primary">
+
+    <i class="bi bi-plus-circle"></i>
+
+    Nuevo año
+
+</a>
+
+
+</div>
+
+<div class="card border-0 shadow-sm">
+
+
+<div class="card-body p-4">
+
+    {% if anios %}
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead>
+
+                    <tr>
+
+                        <th>
+
+                            Año
+
+                        </th>
+
+                        <th class="text-end">
+
+                            Acciones
+
+                        </th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for anio in anios %}
+
+                        <tr>
+
+                            <td>
+
+                                <i class="bi bi-calendar3 me-2 text-primary"></i>
+
+                                <strong>
+
+                                    {{ anio.nombre }}
+
+                                </strong>
+
+                            </td>
+
+                        <td class="text-end">
+
+                            <a href="{% url 'lista_materias' anio.id %}"
+                            class="btn btn-success btn-sm">
+
+                             <i class="bi bi-book"></i>
+
+                                Ver materias
+
+                            </a>
+
+                            <a href="{% url 'editar_anio' anio.id %}"
+                                class="btn btn-outline-primary btn-sm">
+
+                                    <i class="bi bi-pencil"></i>
+
+                                    Editar
+
+                            </a>
+
+                            <a href="{% url 'eliminar_anio' anio.id %}"
+                               class="btn btn-outline-danger btn-sm">
+
+                                    <i class="bi bi-trash"></i>
+
+                                    Eliminar
+
+                            </a>
+
+                        </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="text-center py-5">
+
+            <i class="bi bi-calendar-x display-4 text-muted"></i>
+
+            <h4 class="mt-3">
+
+                Todavía no hay años cargados
+
+            </h4>
+
+            <p class="text-muted">
+
+                Creá el primer año para comenzar.
+
+            </p>
+
+            <a href="{% url 'nuevo_anio' carrera.id %}"
+               class="btn btn-primary">
+
+                <i class="bi bi-plus-circle"></i>
+
+                Crear año
+
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+</div>
+
+{% endblock %}

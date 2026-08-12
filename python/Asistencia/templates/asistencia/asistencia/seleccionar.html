@@ -1,0 +1,731 @@
+{% extends 'asistencia/base.html' %}
+
+{% block contenido %}
+
+<style>
+
+    .asistencia-container {
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+
+    .asistencia-card {
+        border: 0;
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .asistencia-header {
+        padding: 24px 24px 10px;
+    }
+
+    .asistencia-header h2 {
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .filtros-card {
+        background: #f8f9fa;
+        border-radius: 14px;
+        padding: 20px;
+        margin-bottom: 25px;
+    }
+
+    .form-select {
+        min-height: 46px;
+        border-radius: 10px;
+    }
+
+    .fecha-card {
+        border-radius: 12px;
+        padding: 12px 18px;
+        text-align: center;
+        font-size: 1rem;
+    }
+
+    .materia-titulo {
+        font-weight: 700;
+        margin-bottom: 20px;
+    }
+
+    .tabla-asistencia {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+
+    .tabla-asistencia th {
+        white-space: nowrap;
+    }
+
+    .alumno-nombre {
+        font-weight: 600;
+    }
+
+    .alumno-dni {
+        font-size: 0.85rem;
+    }
+
+    .estado-select {
+        min-width: 180px;
+    }
+
+    .boton-todos {
+        border-radius: 10px;
+    }
+
+    .boton-guardar {
+        min-width: 220px;
+        border-radius: 12px;
+        font-weight: 600;
+    }
+
+    /* ==========================================
+       CELULAR
+       ========================================== */
+
+    @media (max-width: 767px) {
+
+        .asistencia-card {
+            border-radius: 12px;
+        }
+
+        .asistencia-header {
+            padding: 18px 15px 5px;
+        }
+
+        .asistencia-header h2 {
+            font-size: 1.5rem;
+        }
+
+        .asistencia-header p {
+            font-size: 0.9rem;
+        }
+
+        .filtros-card {
+            padding: 15px;
+        }
+
+        .filtros-card .mb-3,
+        .filtros-card .mb-4 {
+            margin-bottom: 14px !important;
+        }
+
+        .fecha-card {
+            font-size: 0.95rem;
+        }
+
+        .materia-titulo {
+            font-size: 1.25rem;
+        }
+
+        .boton-todos-container {
+            width: 100%;
+        }
+
+        .boton-todos {
+            width: 100%;
+        }
+
+        /*
+         * En celular permitimos desplazamiento horizontal
+         * de la tabla para que los datos no queden apretados.
+         */
+
+        .tabla-scroll {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .tabla-asistencia {
+            min-width: 600px;
+        }
+
+        .tabla-asistencia th,
+        .tabla-asistencia td {
+            padding: 12px 10px;
+        }
+
+        .estado-select {
+            min-width: 170px;
+        }
+
+        .guardar-container {
+            position: sticky;
+            bottom: 10px;
+            z-index: 10;
+        }
+
+        .boton-guardar {
+            width: 100%;
+            min-width: 0;
+        }
+    }
+
+</style>
+
+<div class="asistencia-container">
+
+<div class="card shadow-sm asistencia-card">
+
+    <!-- ==========================================
+         ENCABEZADO
+         ========================================== -->
+
+    <div class="asistencia-header">
+
+        <h2 class="text-center">
+            <i class="bi bi-calendar-check"></i>
+            Tomar asistencia
+        </h2>
+
+        <p class="text-center text-muted mb-3">
+            Seleccioná el ciclo lectivo, la carrera,
+            el año y la materia.
+        </p>
+
+    </div>
+
+
+    <!-- ==========================================
+         FILTROS
+         ========================================== -->
+
+    <div class="px-3 px-md-4 pb-3">
+
+        <div class="filtros-card">
+
+            <form method="get" id="formAsistencia">
+
+                <div class="row">
+
+                    <!-- CICLO -->
+
+                    <div class="col-12 col-md-6 mb-3">
+
+                        <label
+                            for="ciclo"
+                            class="form-label fw-semibold"
+                        >
+                            Ciclo lectivo
+                        </label>
+
+                        <select
+                            id="ciclo"
+                            name="ciclo"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                Seleccionar ciclo
+                            </option>
+
+                            {% for ciclo in ciclos %}
+
+                            <option
+                                value="{{ ciclo.id }}"
+                                {% if ciclo_id|stringformat:"s" == ciclo.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+
+                                {{ ciclo.nombre }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- CARRERA -->
+
+                    <div class="col-12 col-md-6 mb-3">
+
+                        <label
+                            for="carrera"
+                            class="form-label fw-semibold"
+                        >
+                            Carrera
+                        </label>
+
+                        <select
+                            id="carrera"
+                            name="carrera"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                Seleccionar carrera
+                            </option>
+
+                            {% for carrera in carreras %}
+
+                            <option
+                                value="{{ carrera.id }}"
+                                {% if carrera_id|stringformat:"s" == carrera.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+
+                                {{ carrera.nombre }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- AÑO -->
+
+                    <div class="col-12 col-md-6 mb-3">
+
+                        <label
+                            for="anio"
+                            class="form-label fw-semibold"
+                        >
+                            Año
+                        </label>
+
+                        <select
+                            id="anio"
+                            name="anio"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                Seleccionar año
+                            </option>
+
+                            {% for anio in anios %}
+
+                            <option
+                                value="{{ anio.id }}"
+                                {% if anio_id|stringformat:"s" == anio.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+
+                                {{ anio.nombre }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <!-- MATERIA -->
+
+                    <div class="col-12 col-md-6 mb-3">
+
+                        <label
+                            for="materia"
+                            class="form-label fw-semibold"
+                        >
+                            Materia
+                        </label>
+
+                        <select
+                            id="materia"
+                            name="materia"
+                            class="form-select"
+                        >
+
+                            <option value="">
+                                Seleccionar materia
+                            </option>
+
+                            {% for materia in materias %}
+
+                            <option
+                                value="{{ materia.id }}"
+                                {% if materia_id|stringformat:"s" == materia.id|stringformat:"s" %}
+                                    selected
+                                {% endif %}
+                            >
+
+                                {{ materia.nombre }}
+
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- ==========================================
+             ASISTENCIA
+             ========================================== -->
+
+        {% if materia_seleccionada %}
+
+            <div class="mt-4">
+
+                <!-- FECHA -->
+
+                <div class="fecha-card alert alert-info mb-4">
+
+                    <i class="bi bi-calendar-event"></i>
+
+                    <strong>
+                        Fecha:
+                    </strong>
+
+                    {{ fecha|date:"d/m/Y" }}
+
+                </div>
+
+
+                <!-- FORMULARIO DE ASISTENCIA -->
+
+                <form method="post">
+
+                    {% csrf_token %}
+
+
+                    <!-- MANTENER FILTROS -->
+
+                    <input
+                        type="hidden"
+                        name="ciclo"
+                        value="{{ ciclo_id }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="carrera"
+                        value="{{ carrera_id }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="anio"
+                        value="{{ anio_id }}"
+                    >
+
+                    <input
+                        type="hidden"
+                        name="materia"
+                        value="{{ materia_id }}"
+                    >
+
+
+                    <!-- TITULO -->
+
+                    <div class="d-flex flex-column flex-md-row
+                                justify-content-between
+                                align-items-md-center
+                                gap-3 mb-3">
+
+                        <div>
+
+                            <h3 class="materia-titulo mb-1">
+
+                                <i class="bi bi-book"></i>
+
+                                {{ materia_seleccionada.nombre }}
+
+                            </h3>
+
+                            <small class="text-muted">
+                                Seleccioná el estado de cada alumno.
+                            </small>
+
+                        </div>
+
+
+                        {% if alumnos %}
+
+                        <div class="boton-todos-container">
+
+                            <button
+                                type="button"
+                                id="todosPresentes"
+                                class="btn btn-outline-success boton-todos"
+                            >
+
+                                <i class="bi bi-check-circle"></i>
+
+                                Todos presentes
+
+                            </button>
+
+                        </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- ALUMNOS -->
+
+                    {% if alumnos %}
+
+                        <div class="tabla-scroll">
+
+                            <table
+                                class="table table-bordered
+                                       table-hover align-middle
+                                       tabla-asistencia"
+                            >
+
+                                <thead class="table-dark">
+
+                                    <tr>
+
+                                        <th>
+                                            Alumno
+                                        </th>
+
+                                        <th
+                                            class="text-center"
+                                        >
+                                            Estado
+                                        </th>
+
+                                    </tr>
+
+                                </thead>
+
+
+                                <tbody>
+
+                                    {% for inscripcion in alumnos %}
+
+                                    <tr>
+
+                                        <td>
+
+                                            <div class="alumno-nombre">
+
+                                                {{ inscripcion.alumno.apellido }},
+                                                {{ inscripcion.alumno.nombre }}
+
+                                            </div>
+
+                                            <div class="alumno-dni text-muted">
+
+                                                DNI:
+                                                {{ inscripcion.alumno.dni }}
+
+                                            </div>
+
+                                        </td>
+
+
+                                        <td>
+
+                                            <select
+                                                name="estado_{{ inscripcion.id }}"
+                                                class="form-select estado-select"
+                                            >
+
+                                                <option
+                                                    value="P"
+                                                    {% if inscripcion.estado_actual == "P" %}
+                                                        selected
+                                                    {% endif %}
+                                                >
+                                                    🟢 Presente
+                                                </option>
+
+                                                <option
+                                                    value="A"
+                                                    {% if inscripcion.estado_actual == "A" %}
+                                                        selected
+                                                    {% endif %}
+                                                >
+                                                    🔴 Ausente
+                                                </option>
+
+                                                <option
+                                                    value="T"
+                                                    {% if inscripcion.estado_actual == "T" %}
+                                                        selected
+                                                    {% endif %}
+                                                >
+                                                    🟠 Tarde
+                                                </option>
+
+                                                <option
+                                                    value="J"
+                                                    {% if inscripcion.estado_actual == "J" %}
+                                                        selected
+                                                    {% endif %}
+                                                >
+                                                    🟣 Justificada
+                                                </option>
+
+                                            </select>
+
+                                        </td>
+
+                                    </tr>
+
+                                    {% endfor %}
+
+                                </tbody>
+
+                            </table>
+
+                        </div>
+
+
+                        <!-- GUARDAR -->
+
+                        <div class="guardar-container text-center mt-4">
+
+                            <button
+                                type="submit"
+                                class="btn btn-success btn-lg boton-guardar"
+                            >
+
+                                <i class="bi bi-check-circle-fill"></i>
+
+                                Guardar asistencia
+
+                            </button>
+
+                        </div>
+
+
+                    {% else %}
+
+                        <div class="alert alert-warning text-center">
+
+                            <i class="bi bi-exclamation-triangle"></i>
+
+                            No hay alumnos inscriptos
+                            en esta materia.
+
+                        </div>
+
+                    {% endif %}
+
+                </form>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+</div>
+
+<!-- ==========================================
+     JAVASCRIPT
+     ========================================== -->
+
+<script>
+
+const form = document.getElementById("formAsistencia");
+
+const ciclo = document.getElementById("ciclo");
+const carrera = document.getElementById("carrera");
+const anio = document.getElementById("anio");
+const materia = document.getElementById("materia");
+
+
+// ==========================================
+// CICLO
+// ==========================================
+
+ciclo.addEventListener("change", function() {
+
+    carrera.selectedIndex = 0;
+    anio.selectedIndex = 0;
+    materia.selectedIndex = 0;
+
+    form.submit();
+
+});
+
+
+// ==========================================
+// CARRERA
+// ==========================================
+
+carrera.addEventListener("change", function() {
+
+    anio.selectedIndex = 0;
+    materia.selectedIndex = 0;
+
+    form.submit();
+
+});
+
+
+// ==========================================
+// AÑO
+// ==========================================
+
+anio.addEventListener("change", function() {
+
+    materia.selectedIndex = 0;
+
+    form.submit();
+
+});
+
+
+// ==========================================
+// MATERIA
+// ==========================================
+
+materia.addEventListener("change", function() {
+
+    form.submit();
+
+});
+
+
+// ==========================================
+// TODOS PRESENTES
+// ==========================================
+
+const botonTodosPresentes =
+    document.getElementById("todosPresentes");
+
+if (botonTodosPresentes) {
+
+    botonTodosPresentes.addEventListener(
+        "click",
+        function() {
+
+            const estados =
+                document.querySelectorAll(
+                    'select[name^="estado_"]'
+                );
+
+            estados.forEach(function(select) {
+
+                select.value = "P";
+
+            });
+
+        }
+    );
+
+}
+
+</script>
+
+{% endblock %}
